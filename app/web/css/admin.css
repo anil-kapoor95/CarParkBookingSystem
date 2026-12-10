@@ -1,0 +1,10 @@
+@CHARSET "UTF-8";
+/* Custom CSS */
+.ibox-heading { background-color: #f0f9f1 !important; }
+.hideEm .has-error .help-block,
+.hideEm em{display: none !important;}
+.pj-grid .table-responsive-actions .btn{padding: 6px 3px;}
+@media (max-width:1600px){
+	.timeline-item .badge { margin-bottom: 15px; }
+}
+.tox.tox-silver-sink{z-index: 9999;}

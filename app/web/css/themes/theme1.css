@@ -1,0 +1,127 @@
+
+@font-face {
+	font-family: 'Open Sans';
+	font-style: normal;
+	font-weight: 300;
+	src: local('Open Sans Light'), local('OpenSans-Light'), url(https://fonts.gstatic.com/s/opensans/v13/DXI1ORHCpsQm3Vp6mXoaTegdm0LZdjqr5-oayXSOefg.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/DXI1ORHCpsQm3Vp6mXoaTXhCUOGz7vYGh680lGh-uXM.woff) format('woff');
+}
+@font-face {
+	font-family: 'Open Sans';
+	font-style: normal;
+	font-weight: 400;
+	src: local('Open Sans'), local('OpenSans'), url(https://fonts.gstatic.com/s/opensans/v13/cJZKeOuBrn4kERxqtaUH3VtXRa8TVwTICgirnJhmVJw.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/cJZKeOuBrn4kERxqtaUH3T8E0i7KZn-EPnyo3HZu7kw.woff) format('woff');
+}
+@font-face {
+	font-family: 'Open Sans';
+	font-style: normal;
+	font-weight: 700;
+	src: local('Open Sans Bold'), local('OpenSans-Bold'), url(https://fonts.gstatic.com/s/opensans/v13/k3k702ZOKiLJc3WVjuplzOgdm0LZdjqr5-oayXSOefg.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/k3k702ZOKiLJc3WVjuplzHhCUOGz7vYGh680lGh-uXM.woff) format('woff');
+}
+@font-face {
+	font-family: 'Open Sans';
+	font-style: italic;
+	font-weight: 300;
+	src: local('Open Sans Light Italic'), local('OpenSansLight-Italic'), url(https://fonts.gstatic.com/s/opensans/v13/PRmiXeptR36kaC0GEAetxko2lTMeWA_kmIyWrkNCwPc.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/PRmiXeptR36kaC0GEAetxh_xHqYgAV9Bl_ZQbYUxnQU.woff) format('woff');
+}
+@font-face {
+	font-family: 'Open Sans';
+	font-style: italic;
+	font-weight: 400;
+	src: local('Open Sans Italic'), local('OpenSans-Italic'), url(https://fonts.gstatic.com/s/opensans/v13/xjAJXh38I15wypJXxuGMBo4P5ICox8Kq3LLUNMylGO4.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/xjAJXh38I15wypJXxuGMBobN6UDyHWBl620a-IRfuBk.woff) format('woff');
+}
+@font-face {
+	font-family: 'Open Sans';
+	font-style: italic;
+	font-weight: 700;
+	src: local('Open Sans Bold Italic'), local('OpenSans-BoldItalic'), url(https://fonts.gstatic.com/s/opensans/v13/PRmiXeptR36kaC0GEAetxolIZu-HDpmDIZMigmsroc4.woff2) format('woff2'), url(https://fonts.gstatic.com/s/opensans/v13/PRmiXeptR36kaC0GEAetxjqR_3kx9_hJXbbyU8S6IN0.woff) format('woff');
+}
+
+/* ==========================================================================
+	#General
+========================================================================== */
+#pjWrapper * { font-family: 'Open Sans', sans-serif; }
+#pjWrapper .fa { font-family: 'FontAwesome'; }
+#pjWrapper .glyphicon { font-family: 'Glyphicons Halflings'; }
+
+/* ==========================================================================
+	#Buttons
+========================================================================== */
+#pjWrapper .pjCpbBtnPrimary { border-color: #386f98; color: #fff; background: #4680ae; }
+#pjWrapper .pjCpbBtnPrimary:hover { border-color: #386f98; color: #fff; background: #386f98; }
+
+#pjWrapper .pjCpbBtnSecondary { border-color: #0ba970; background-color: #0bb97a; color: #fff;}
+#pjWrapper .pjCpbBtnSecondary:hover { border-color: #0ba970; background-color: #0ba970; color: #fff; }
+
+/* ==========================================================================
+	#pjCpbContainer
+========================================================================== */
+#pjWrapper .pjCpbContainer { color: #6e6e6e; }
+
+/* ==========================================================================
+	#pjCpbPanel
+========================================================================== */
+#pjWrapper .pjCpbPanel { border-color: rgba(0,0,0,.1); background-color: #fff;}
+
+/* ==========================================================================
+	#pjCpbHead
+========================================================================== */
+#pjWrapper .pjCpbContainer .pjCpbHead { border-color: rgba(0,0,0,.1); background: #fafafa; }
+#pjWrapper .pjCpbHead .pjCpbTitle { color: #4680ae; }
+
+
+/* ==========================================================================
+	#pjCpbBody
+========================================================================== */
+#pjWrapper .pjCpbBody { background: #fff; }
+
+/* ==========================================================================
+	#pjCpbForm
+========================================================================== */
+#pjWrapper .pjCpbDatePicker .input-group-addon:hover,
+#pjWrapper .pjCpbTimePicker .input-group-addon:hover { color: #4680ae; }
+
+/* ==========================================================================
+	#pjCpbFormSort
+========================================================================== */
+#pjWrapper .pjCpbFormSort label { color: #171516; }
+#pjWrapper .pjCpbFormSort .form-control { border-color: #d2d2d2; color: #5e5e5e; }
+#pjWrapper .pjCpbFormSort .form-control:focus { border-color: #386f98; -webkit-box-shadow: 0 0 10px rgba(47, 159, 87, .3); box-shadow: 0 0 10px rgba(47, 159, 87, .3); }
+
+/* ==========================================================================
+	#pjCpbFromPrev
+========================================================================== */
+#pjWrapper .pjCpbFromPrev { color: #969495; }
+#pjWrapper .pjCpbFromPrev .btn-link { color: #0bb97a; }
+
+/* ==========================================================================
+	#pjCpbSpaces
+========================================================================== */
+#pjWrapper .pjCpbSpace { border-color: rgba(0,0,0,.1); background: #f8f8f8; }
+#pjWrapper .pjCpbSpace .well { background: #fff; -webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, .1); box-shadow: 0 2px 3px rgba(0, 0, 0, .1); margin-bottom: 0;}
+#pjWrapper .pjCpbSpaceTitle { color: #0bb97a; }
+#pjWrapper .pjCpbSpaceTitle.disabled { color: #5d5d5d; }
+#pjWrapper .pjCpbSpacePrice { color: #969495; }
+#pjWrapper .pjCpbSpacePrice strong { color: #3f4042; }
+#pjWrapper .pjCpbSpaceDisabled .pjCpbSpacePrice { color: #171516; }
+#pjWrapper .pjCpbSpace > p { color: #959595; }
+#pjWrapper .pjCpbSavePrice { color: #0bb97a; }
+
+#pjWrapper .pjCpbContainer .pjCpbExtrasTitle { color: #333; }
+
+#pjWrapper .pjCpbExtras { border-color: rgba(0,0,0,0.1); }
+
+
+/* ==========================================================================
+	#pjCpbFooter
+========================================================================== */
+#pjWrapper .pjCpbFooter { border-color: rgba(0,0,0,.1); }
+
+#pjWrapper .bootstrap-datetimepicker-widget .datepicker table td span:hover,
+#pjWrapper .datepicker .active { background: #386f98; color: #fff;}
+#pjWrapper .bootstrap-datetimepicker-widget table td.today:before { border-bottom-color: #386f98; }
+#pjWrapper .bootstrap-datetimepicker-widget .glyphicon{color: #386f98;}
+#pjWrapper .bootstrap-datetimepicker-widget .timepicker-picker .btn-primary{background: #386f98; border-color: #386f98;}
+
+#pjWrapper .pjCpbFormConfirm { border-color: rgba(0,0,0,.1); }
+
+#pjWrapper .pjCpbFromPrev a { font-size: 85%; }
