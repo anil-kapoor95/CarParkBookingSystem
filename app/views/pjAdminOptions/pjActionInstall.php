@@ -41,10 +41,10 @@
 										<div class="clearfix">
 											<div class="switch onoffswitch-data pull-left">
 												<div class="onoffswitch">
-													<input type="checkbox" class="onoffswitch-checkbox" id="install_hide" name="install_hide" value="1">
 													<input type="hidden" name="csrf_token" value="<?php echo pjAppController::getCsrfToken(); ?>" />
+													<input type="checkbox" class="onoffswitch-checkbox" id="install_hide" name="install_hide" value="1">
 													<label class="onoffswitch-label" for="install_hide">
-													<span class="onoffswitch-inner" data-on="Yes" data-off="No"></span>
+													<span class="onoffswitch-inner" data-on="<?php __('plugin_base_yesno_ARRAY_T', false, true); ?>" data-off="<?php __('plugin_base_yesno_ARRAY_F', false, true); ?>"></span>
 													<span class="onoffswitch-switch"></span>
 													</label>
 												</div>

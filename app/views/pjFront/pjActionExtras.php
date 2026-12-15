@@ -1,7 +1,8 @@
 <?php 
 $get = $controller->_get->raw();
 ?>
-<div class="container-fluid pjCpbContainer">
+<div class="container-fluid pjCpbContainer<?php echo $controller->t11Cls(3);?>">
+	<?php $t11_step = 3; include PJ_VIEWS_PATH . 'pjFront/elements/theme11_head.php'; ?>
 	<div class="panel panel-default pjCpbPanel">
 		<div class="panel-heading clearfix pjCpbHead">
 			<h1 class="panel-title pull-left pjCpbTitle"><?php __('front_extras')?></h1><!-- /.panel-title pull-left pjCpbTitle -->
@@ -15,7 +16,9 @@ $get = $controller->_get->raw();
 		if($tpl['status'] == 'OK')
 		{ 
 			?>
+			<?php $t11 = $controller->isTheme11(); ?>
 			<div class="panel-body pjCpbBody">
+				<?php if ($t11) { ?><div class="t11Main"><div class="t11Left"><?php } ?>
 				<?php
 				$STORE = @$_SESSION[$controller->defaultStore];
 				$from = date($tpl['option_arr']['o_date_format'], strtotime($STORE['from'])) . ', ' . date($tpl['option_arr']['o_time_format'], strtotime($STORE['from']));
@@ -151,6 +154,9 @@ $get = $controller->_get->raw();
     				}
     				?>
     			</ul><!-- /.list-group pjCpbExtras -->
+			<?php if ($t11) { ?></div><!-- /.t11Left -->
+				<div class="t11Right"><div class="t11Receipt pjCpbFormSectionFinal"><?php $t11_rcpt = $tpl['t11_rcpt']; include PJ_VIEWS_PATH . 'pjFront/pjActionGetPrices.php'; ?></div></div>
+			</div><!-- /.t11Main --><?php } ?>
 			</div><!-- /.panel-body pjCpbBody -->
 			<div class="panel-footer clearfix pjCpbFooter">
 				<div class="row">

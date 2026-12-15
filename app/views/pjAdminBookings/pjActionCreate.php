@@ -44,7 +44,7 @@ $bs = __('booking_statuses', true);
 									<label class="control-label"><?php __('lblStatus');?></label>
 	
 									<select name="status" id="status" class="form-control required" data-msg-required="<?php __('lblFieldRequired');?>">
-										<option value="">-- <?php __('lblChoose'); ?>--</option>
+										<option value="">-- <?php __('lblChoose'); ?> --</option>
 										<?php
 										foreach (__('booking_statuses', true, false) as $k => $v)
 										{
@@ -99,7 +99,7 @@ $bs = __('booking_statuses', true);
 									<label class="control-label"><?php __('lblSpace'); ?></label>
 									<span id="cpSpaceContainer">
 										<select id="space_id" name="space_id" class="form-control required" data-msg-required="<?php __('lblFieldRequired');?>">
-											<option value="">-- <?php __('lblChoose'); ?>--</option>
+											<option value="">-- <?php __('lblChoose'); ?> --</option>
 										</select>
 									</span>
 								</div>
@@ -265,7 +265,7 @@ $bs = __('booking_statuses', true);
 									}
 									?>
 									<select name="payment_method" id="payment_method" class="form-control <?php echo $tpl['option_arr']['o_payment_disable'] == 'Yes' ? null : 'required';?>" data-msg-required="<?php __('lblFieldRequired', false, true);?>">
-										<option value="">-- <?php __('lblChoose'); ?>--</option>
+										<option value="">-- <?php __('lblChoose'); ?> --</option>
 										<optgroup label="<?php __('script_online_payment_gateway', false, true); ?>">
 										<?php
 										foreach($online_arr as $k => $v)
@@ -313,7 +313,7 @@ $bs = __('booking_statuses', true);
 									<label class="control-label"><?php __('lblBookingTitle'); ?></label>
 	
 									<select name="c_title" id="c_title" class="form-control<?php echo $tpl['option_arr']['o_bf_include_title'] == 3 ? ' required' : NULL; ?>" data-msg-required="<?php __('lblFieldRequired', false, true);?>">
-										<option value="">-- <?php __('lblChoose'); ?>--</option>
+										<option value="">-- <?php __('lblChoose'); ?> --</option>
 										<?php
 										$title_arr = pjUtil::getTitles();
 										$name_titles = __('personal_titles', true, false);
@@ -439,7 +439,7 @@ $bs = __('booking_statuses', true);
 									<label class="control-label"><?php __('lblBookingCountry'); ?></label>
 	
 									<select name="c_country" id="c_country" class="select-country form-control <?php echo $tpl['option_arr']['o_bf_include_country'] == 3 ? ' required' : NULL; ?>" data-msg-required="<?php __('lblFieldRequired', false, true);?>">
-										<option value="">-- <?php __('lblChoose'); ?>--</option>
+										<option value="">-- <?php __('lblChoose'); ?> --</option>
 										<?php
 										foreach ($tpl['country_arr'] as $v)
 										{
@@ -531,7 +531,7 @@ $bs = __('booking_statuses', true);
 		<tr>
 			<td>
 				<select name="extra_id[{INDEX}]" data-index="{INDEX}" class="form-control cpExtraSelector" data-msg-required="<?php __('lblFieldRequired');?>">
-					<option value="">-- <?php __('lblChoose'); ?>--</option>
+					<option value="">-- <?php __('lblChoose'); ?> --</option>
 				</select>
 				<input type="hidden" name="price[{INDEX}]"/>
 			</td>

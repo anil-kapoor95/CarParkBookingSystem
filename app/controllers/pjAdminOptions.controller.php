@@ -324,6 +324,7 @@ class pjAdminOptions extends pjAdmin
 	
 	public function pjActionPreview()
 	{
+		$this->appendCss('theme11_admin.css');
 		$this->appendJs('pjAdminOptions.js');
 	}
 	
@@ -350,9 +351,42 @@ class pjAdminOptions extends pjAdmin
 	    ->where('foreign_id', $this->getForeignId())
 	    ->where('`key`', 'o_theme')
 	    ->limit(1)
-	    ->modifyAll(array('value' => '0|1|2|3|4|5|6|7|8|9|10::' . $theme));
+	    ->modifyAll(array('value' => '0|1|2|3|4|5|6|7|8|9|10|11::' . (int) $theme));
 	    
 	    self::jsonResponse(array('status' => 'OK', 'code' => 200, 'text' => 'Theme has been changed.'));
+	}
+	
+	/**
+	 * Saves the "Customize design" panel of Theme 11 (stored as JSON in the option o_theme11_design).
+	 */
+	public function pjActionSaveDesign()
+	{
+		$this->setAjax(true);
+		
+		if (!$this->isXHR())
+		{
+			self::jsonResponse(array('status' => 'ERR', 'code' => 100, 'text' => 'Missing headers.'));
+		}
+		if (!self::isPost())
+		{
+			self::jsonResponse(array('status' => 'ERR', 'code' => 101, 'text' => 'HTTP method not allowed.'));
+		}
+		$post = $this->_post->raw();
+		if (!isset($post['design']) || !is_array($post['design']))
+		{
+			self::jsonResponse(array('status' => 'ERR', 'code' => 102, 'text' => 'Missing, empty or invalid parameters.'));
+		}
+		
+		$design = json_encode(pjTheme11::normalize($post['design']));
+		$pjOptionModel = pjOptionModel::factory();
+		$exists = $pjOptionModel->where('foreign_id', $this->getForeignId())->where('`key`', 'o_theme11_design')->findCount()->getData();
+		if ($exists)
+		{
+			$pjOptionModel->reset()->where('foreign_id', $this->getForeignId())->where('`key`', 'o_theme11_design')->limit(1)->modifyAll(array('value' => $design));
+		} else {
+			$pjOptionModel->reset()->setAttributes(array('foreign_id' => $this->getForeignId(), 'key' => 'o_theme11_design', 'tab_id' => 99, 'value' => $design, 'type' => 'string', 'is_visible' => 0))->insert();
+		}
+		self::jsonResponse(array('status' => 'OK', 'code' => 200, 'text' => 'Design has been saved.'));
 	}
 }
 ?>

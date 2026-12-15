@@ -5,7 +5,7 @@ if(isset($tpl['price']))
 	?>
 	<div class="col-lg-3 col-md-3 col-sm-4 col-xs-12">
 		<div class="form-group">
-			<label class="control-label"><?php __('front_promo_code_added');?>:</label>
+			<label class="control-label"><?php __('front_promo_code_added');?><?php echo $controller->t11Colon();?></label>
 		</div><!-- /.form-group -->
 	</div><!-- /.col-lg-3 col-md-3 col-sm-4 col-xs-12 -->
 	

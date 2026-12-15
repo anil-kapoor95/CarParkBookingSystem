@@ -1,6 +1,8 @@
 <?php 
 $titles = __('error_titles', true); 
 $bodies = __('error_bodies', true);
+// The design customization only applies to Theme 11, so it is offered only while Theme 11 is the selected theme
+$t11_selected = $controller->_get->check('theme') ? (str_replace('theme', '', $controller->_get->toString('theme')) === '11') : ((string) $tpl['option_arr']['o_theme'] === '11');
 ?>
 
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -118,3 +120,12 @@ $bodies = __('error_bodies', true);
 <div class="hidden" id="phone_landscape_info"><?php __('plugin_base_editor_phone_landscape_info'); ?></div>
 <div class="hidden" id="tablet_portrait_info"><?php __('plugin_base_editor_tablet_portrait_info'); ?></div>
 <div class="hidden" id="tablet_landscape_info"><?php __('plugin_base_editor_tablet_landscape_info'); ?></div>
+
+<button type="button" class="btn btn-primary" id="t11Open"<?php echo $t11_selected ? '' : ' style="display:none"'; ?>><i class="fa fa-paint-brush m-r-xs"></i> <?php __('lblTheme11Design'); ?></button>
+
+<div class="t11-drawer" id="t11Drawer">
+	<div class="t11-drawer-box">
+		<div class="t11-drawer-head"><h3><?php __('lblTheme11Design'); ?></h3><button type="button" class="t11-drawer-x" id="t11Close">&times;</button></div>
+		<div class="t11-drawer-body"><?php include PJ_VIEWS_PATH . 'pjAdminOptions/elements/theme11_design.php'; ?></div>
+	</div>
+</div>

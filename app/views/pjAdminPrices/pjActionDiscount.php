@@ -75,7 +75,7 @@ $bodies = __('error_bodies', true);
 													<div class="form-group">
 														<div>
 															<select class="form-control required cpSpace" name="space_id[<?php echo $index;?>]" id="space_id_<?php echo $index;?>" data-index="<?php echo $index;?>" data-msg-required="<?php __('lblFieldRequired');?>">
-																<option value="">-- <?php __('lblChoose'); ?>--</option>
+																<option value="">-- <?php __('lblChoose'); ?> --</option>
 																<?php
 																foreach ($tpl['space_arr'] as $k => $v)
 																{
@@ -91,7 +91,7 @@ $bodies = __('error_bodies', true);
 													<div class="form-group">
 														<span id="cpPrice_<?php echo $index;?>" class="inline-block">
 															<select class="form-control required" name="price_id[<?php echo $index;?>]" id="price_id_<?php echo $index;?>" data-msg-required="<?php __('lblFieldRequired');?>">
-																<option value="">-- <?php __('lblChoose'); ?>--</option>
+																<option value="">-- <?php __('lblChoose'); ?> --</option>
 																<?php 
 																foreach ($tpl['price_arr'] as $price)
 																{

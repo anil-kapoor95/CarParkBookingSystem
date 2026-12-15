@@ -57,7 +57,7 @@ $short_days = __('short_days', true);
 											<label class="control-label"><?php __('lblStatus'); ?></label>
 											
 											<select class="form-control required" name="status" id="status" data-msg-required="<?php __('lblFieldRequired');?>">
-												<option value="">-- <?php __('lblChoose'); ?>--</option>
+												<option value="">-- <?php __('lblChoose'); ?> --</option>
 												<?php
 												foreach (__('u_statarr', true) as $k => $v)
 												{

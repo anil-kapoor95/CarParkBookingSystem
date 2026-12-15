@@ -114,7 +114,7 @@ if (isset($tpl['query']['change']))
                                 <label class="control-label"><?php __('plugin_base_role');?></label>
 
                                 <select name="role_id" id="role_id" class="form-control required" data-msg-required="<?php __('plugin_base_this_field_is_required', false, true);?>">
-    								<option value="">-- <?php __('plugin_base_choose');?>--</option>
+    								<option value="">-- <?php __('plugin_base_choose');?> --</option>
     								<?php
     								foreach (__('plugin_base_role_arr', true) as $k => $v)
     								{

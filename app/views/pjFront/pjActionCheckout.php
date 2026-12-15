@@ -1,7 +1,8 @@
 <?php 
 $get = $controller->_get->raw();
 ?>
-<div class="container-fluid pjCpbContainer">
+<div class="container-fluid pjCpbContainer<?php echo $controller->t11Cls(4);?>">
+	<?php $t11_step = 4; include PJ_VIEWS_PATH . 'pjFront/elements/theme11_head.php'; ?>
 	<div class="panel panel-default pjCpbPanel">
 		<div class="panel-heading clearfix pjCpbHead">
 			<h1 class="panel-title pull-left pjCpbTitle"><?php __('front_payment')?></h1><!-- /.panel-title pull-left pjCpbTitle -->
@@ -17,6 +18,8 @@ $get = $controller->_get->raw();
 			?>
 			<form id="pjCpbCheckoutform_<?php echo $get['index']?>" class="pjCpbCheckoutform" action="#" method="post" data-toggle="validator" role="form">
 				<input type="hidden" name="cp_checkout" value="1" />
+				<?php $t11 = $controller->isTheme11(); ?>
+				<?php if ($t11) { ?><div class="t11Main"><div class="t11Left"><?php } ?>
     			<div class="panel-body pjCpbBody">
     				<?php
     				$front_required = __('front_required', true);
@@ -70,10 +73,10 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
     								<div class="form-group">
-    									<label for="" class="control-label"><?php __('front_title'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_title'] === 3 ? '*:' : ':';?></label>
+    									<label for="" class="control-label"><?php __('front_title'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_title'] === 3);?></label>
     		
     									<select name="c_title" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_title'] === 3 ? ' required' : null;?>" data-msg-required="<?php echo $front_required['title']; ?>">
-    										<option value=""></option>
+    										<option value="">-- <?php __('front_choose');?> --</option>
     										<?php
     										$title_arr = pjUtil::getTitles();
     										$name_titles = __('personal_titles', true, false);
@@ -94,7 +97,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_name'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_name'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_name'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_name'] === 3);?></label>
     							    	<input type="text" name="c_name" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_name'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_name']); ?>" data-msg-required="<?php echo $front_required['name']; ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -117,7 +120,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_email'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_email'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_email'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_email'] === 3);?></label>
     							    	<input type="text" name="c_email" class="form-control email<?php echo (int) $tpl['option_arr']['o_bf_include_email'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_email']); ?>" data-msg-required="<?php echo $front_required['email']; ?>" data-msg-email="<?php echo __('front_email_invalid'); ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -140,7 +143,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_phone'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_phone'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_phone'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_phone'] === 3);?></label>
     							    	<input type="text" name="c_phone" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_phone'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_phone']); ?>" data-msg-required="<?php echo $front_required['phone']; ?>" >
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -163,7 +166,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_company'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_company'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_company'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_company'] === 3);?></label>
     							    	<input type="text" name="c_company" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_company'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_company']); ?>" data-msg-required="<?php echo $front_required['company']; ?>" >
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -186,7 +189,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_address'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_address'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_address'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_address'] === 3);?></label>
     							    	<input type="text" name="c_address" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_address'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_address']); ?>" data-msg-required="<?php echo $front_required['address']; ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -209,7 +212,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_country'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_country'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_country'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_country'] === 3);?></label>
     							    	<select name="c_country" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_country'] === 3 ? ' required' : null;?>" data-msg-required="<?php echo $front_required['country']; ?>">
     										<option value="">-- <?php __('front_choose');?> --</option>
     										<?php
@@ -240,7 +243,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_state'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_country'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_state'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_country'] === 3);?></label>
     							    	<input type="text" name="c_state" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_state'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_state']); ?>" data-msg-required="<?php echo $front_required['state']; ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -263,7 +266,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_city'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_city'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_city'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_city'] === 3);?></label>
     							    	<input type="text" name="c_city" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_city'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_city']); ?>" data-msg-required="<?php echo $front_required['city']; ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -286,7 +289,7 @@ $get = $controller->_get->raw();
     							?>
     							<div class="col-md-6 col-sm-6 col-xs-12">
     							  	<div class="form-group">
-    							    	<label class="control-label"><?php __('front_zip'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_zip'] === 3 ? '*:' : ':';?></label>
+    							    	<label class="control-label"><?php __('front_zip'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_zip'] === 3);?></label>
     							    	<input type="text" name="c_zip" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_zip'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_zip']); ?>" data-msg-required="<?php echo $front_required['zip']; ?>">
     							    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     							  	</div>
@@ -310,7 +313,7 @@ $get = $controller->_get->raw();
     							<div class="row">
     								<div class="col-md-12 col-sm-12 col-xs-12">
     									<div class="form-group">
-    								    	<label class="control-label"><?php __('front_notes'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_notes'] === 3 ? '*:' : ':';?></label>
+    								    	<label class="control-label"><?php __('front_notes'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_notes'] === 3);?></label>
     								    	<textarea name="c_notes" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_notes'] === 3 ? ' required' : NULL; ?>" rows="4" data-msg-required="<?php echo $front_required['notes']; ?>"><?php echo pjSanitize::html(@$FORM['c_notes']); ?></textarea>
     								    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     								  	</div>
@@ -327,7 +330,7 @@ $get = $controller->_get->raw();
     						?>
     						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
     						  	<div class="form-group">
-    						    	<label class="control-label"><?php __('front_regno'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_regno'] === 3 ? '*:' : ':';?></label>
+    						    	<label class="control-label"><?php __('front_regno'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_regno'] === 3);?></label>
     						    	<input type="text" name="c_regno" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_regno'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_regno']); ?>" data-msg-required="<?php echo $front_required['regno']; ?>">
     						    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     						  	</div>
@@ -339,7 +342,7 @@ $get = $controller->_get->raw();
     						?>
     						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
     						  	<div class="form-group">
-    						    	<label class="control-label"><?php __('front_model'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_model'] === 3 ? '*:' : ':';?></label>
+    						    	<label class="control-label"><?php __('front_model'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_model'] === 3);?></label>
     						    	<input type="text" name="c_model" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_model'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_model']); ?>" data-msg-required="<?php echo $front_required['model']; ?>">
     						    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     						  	</div>
@@ -351,7 +354,7 @@ $get = $controller->_get->raw();
     						?>
     						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
     						  	<div class="form-group">
-    						    	<label class="control-label"><?php __('front_make'); ?> <?php echo (int) $tpl['option_arr']['o_bf_include_make'] === 3 ? '*:' : ':';?></label>
+    						    	<label class="control-label"><?php __('front_make'); ?> <?php echo $controller->t11Colon((int) $tpl['option_arr']['o_bf_include_make'] === 3);?></label>
     						    	<input type="text" name="c_make" class="form-control<?php echo (int) $tpl['option_arr']['o_bf_include_make'] === 3 ? ' required' : NULL; ?>" value="<?php echo pjSanitize::html(@$FORM['c_make']); ?>" data-msg-required="<?php echo $front_required['make']; ?>">
     						    	<div class="help-block with-errors"><ul class="list-unstyled"></ul></div>
     						  	</div>
@@ -378,10 +381,11 @@ $get = $controller->_get->raw();
     						<li class="list-group-item pjCpbFormSection">
     							<p class="pjCpbFormSectionTitle"><?php __('front_payment_details');?></p><!-- /.pjCpbFormSectionTitle -->
     		
+    							<?php if ($t11) { ob_start(); } ?>
     							<div class="row pjCpbFormSectionPromo">
     								<div class="col-lg-3 col-md-3 col-sm-4 col-xs-12">
     									<div class="form-group">
-    										<label for="" class="control-label"><?php __('front_promo_code');?>:</label>
+    										<label for="" class="control-label"><?php __('front_promo_code');?><?php echo $controller->t11Colon();?></label>
     		
     										<input type="text" name="code" class="form-control" />
     									</div><!-- /.form-group -->
@@ -396,7 +400,7 @@ $get = $controller->_get->raw();
     							<div id="pjCpbPromoContainer_<?php echo $get['index'];?>" class="row pjCpbFormSectionPromo" style="display:<?php echo isset($STORE['code']) ? ' block' : ' none';?>">
     								<div class="col-lg-3 col-md-3 col-sm-4 col-xs-12">
     									<div class="form-group">
-    										<label class="control-label"><?php __('front_promo_code_added');?>:</label>
+    										<label class="control-label"><?php __('front_promo_code_added');?><?php echo $controller->t11Colon();?></label>
     									</div><!-- /.form-group -->
     								</div><!-- /.col-lg-3 col-md-3 col-sm-4 col-xs-12 -->
     		
@@ -406,7 +410,7 @@ $get = $controller->_get->raw();
     									</div><!-- /.form-group -->
     								</div><!-- /.col-lg-3 col-md-3 col-sm-4 col-xs-12 -->
     							</div><!-- /.row -->
-    							<div class="row" style="display:none;">
+    							<div class="row pjCpbPromoInvalid" style="display:none;">
     								<div class="col-lg-3 col-md-3 col-sm-4 col-xs-12">
     									<div class="form-group">
     										<label class="control-label">&nbsp;</label>
@@ -419,11 +423,12 @@ $get = $controller->_get->raw();
     									</div><!-- /.form-group -->
     								</div><!-- /.col-lg-3 col-md-3 col-sm-4 col-xs-12 -->
     							</div><!-- /.row -->
+    							<?php if ($t11) { $t11_promo = ob_get_clean(); } ?>
     							
     							<div class="row">
     								<div class="col-lg-5 col-md-5 col-sm-4 col-xs-12">
     									<div class="form-group">
-    										<label for="" class="control-label"><?php __('front_payment_method')?> *:</label>
+    										<label for="" class="control-label"><?php __('front_payment_method')?> <?php echo $controller->t11Colon(true);?></label>
     										<?php
     										$plugins_payment_methods = pjObject::getPlugin('pjPayments') !== NULL? pjPayments::getPaymentMethods(): array();
     										$haveOnline = $haveOffline = false;
@@ -577,11 +582,18 @@ $get = $controller->_get->raw();
     							<br/><br/>
     						</div><!-- /.row -->
     					</li><!-- /.list-group-item pjCpbFormSection -->
-    					<li id="pjCpbPriceContainer_<?php echo $get['index'];?>" class="list-group-item pjCpbFormSection pjCpbFormSectionFinal">
-    						<?php
-    						include_once PJ_VIEWS_PATH . 'pjFront/pjActionGetPrices.php';
+    					<?php
+    					if (!$t11)
+    					{
     						?>
-    					</li><!-- /.list-group-item pjCpbFormSection pjCpbFormSectionFinal -->
+    						<li id="pjCpbPriceContainer_<?php echo $get['index'];?>" class="list-group-item pjCpbFormSection pjCpbFormSectionFinal">
+    							<?php
+    							include_once PJ_VIEWS_PATH . 'pjFront/pjActionGetPrices.php';
+    							?>
+    						</li><!-- /.list-group-item pjCpbFormSection pjCpbFormSectionFinal -->
+    						<?php
+    					}
+    					?>
     				</ul><!-- /.list-group pjCpbForm pjCpbFormConfirm -->
 				</div><!-- /.panel-body pjCpbBody -->
 			
@@ -595,6 +607,23 @@ $get = $controller->_get->raw();
 						</div>
 					</div>
 				</div><!-- /.panel-footer clearfix text-right pjCpbFooter -->
+				<?php
+				if ($t11)
+				{
+					?>
+					</div><!-- /.t11Left -->
+					<div class="t11Right">
+						<div id="pjCpbPriceContainer_<?php echo $get['index'];?>" class="t11Receipt pjCpbFormSectionFinal">
+							<?php
+							include_once PJ_VIEWS_PATH . 'pjFront/pjActionGetPrices.php';
+							?>
+						</div>
+						<?php if (!empty($t11_promo)) { ?><div class="t11Promo<?php echo isset($STORE['code']) && $STORE['code'] != '' ? ' t11PromoOn' : NULL; ?>"><?php echo $t11_promo; ?></div><?php } ?>
+					</div><!-- /.t11Right -->
+					</div><!-- /.t11Main -->
+					<?php
+				}
+				?>
 			</form>
 			
 			<div class="modal fade pjTbModal" id="pjCpbTermModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">

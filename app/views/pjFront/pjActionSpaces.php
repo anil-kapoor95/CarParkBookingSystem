@@ -1,7 +1,8 @@
 <?php 
 $get = $controller->_get->raw();
 ?>
-<div class="container-fluid pjCpbContainer">
+<div class="container-fluid pjCpbContainer<?php echo $controller->t11Cls(2);?>">
+	<?php $t11_step = 2; include PJ_VIEWS_PATH . 'pjFront/elements/theme11_head.php'; ?>
 	<div class="panel panel-default pjCpbPanel">
 		<div class="panel-heading clearfix pjCpbHead">
 			<h1 class="panel-title pull-left pjCpbTitle"><?php __('front_choose_your_space')?></h1><!-- /.panel-title pull-left pjCpbTitle -->
@@ -57,10 +58,19 @@ $get = $controller->_get->raw();
 			<?php
 			if(!empty($tpl['space_arr']))
 			{
+				$t11_i = 0;
 				foreach($tpl['space_arr'] as $space)
 				{
+					$t11_i++;
+					$t11_available = ($space['is_available'] == 1 && (float) $space['price'] > 0);
 					?>
-					<li class="list-group-item pjCpbSpace">
+					<li class="list-group-item pjCpbSpace<?php echo $controller->isTheme11() && !$t11_available ? ' t11NA' : NULL;?>">
+						<?php
+						if ($controller->isTheme11())
+						{
+							?><div class="t11Stub"><span><?php __('front_t11_space_stub');?></span></div><?php
+						}
+						?>
 						<div class="well well-sm clearfix">
 							<div class="pull-left pjCpbSpaceTitle">
 								<?php echo pjSanitize::html($space['name']);?>

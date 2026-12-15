@@ -93,6 +93,15 @@ class pjFront extends pjAppController
 	
 	public function beforeFilter()
 	{
+		// A new visit (page load of the preview / install code, theme switch, reopened tab) always starts clean:
+		// no dates, extras, applied coupon or typed customer details from an earlier visit are kept in the session
+		if ($this->_get->toString('controller') == 'pjFront' && $this->_get->toString('action') == 'pjActionLoad')
+		{
+			unset($_SESSION[$this->defaultStore]);
+			unset($_SESSION[$this->defaultForm]);
+			unset($_SESSION[$this->defaultCaptcha]);
+		}
+		
 		$cid = $this->getForeignId();
         $this->models['Option'] = pjBaseOptionModel::factory();
 	    $base_option_arr = $this->models['Option']->getPairs($cid);
@@ -217,6 +226,73 @@ class pjFront extends pjAppController
 	    exit;
 	}
 	
+	/**
+	 * Is Theme 11 ("Boarding pass") the theme in use for this request?
+	 */
+	/**
+	 * Recursively trims string values and removes zero-width characters.
+	 */
+	public static function t11CleanInput($value)
+	{
+		if (is_array($value))
+		{
+			foreach ($value as $k => $v)
+			{
+				$value[$k] = self::t11CleanInput($v);
+			}
+			return $value;
+		}
+		if (is_string($value))
+		{
+			return trim(preg_replace('/[\x{200B}-\x{200D}\x{2060}\x{FEFF}]/u', '', $value));
+		}
+		return $value;
+	}
+	
+	/**
+	 * Theme 11 labels carry no trailing colon; a required field keeps its "*" marker.
+	 */
+	public function t11Colon($required = false)
+	{
+		if ($this->isTheme11())
+		{
+			return $required ? '*' : '';
+		}
+		return $required ? '*:' : ':';
+	}
+
+	/**
+	 * Name of the space selected in the current session (used by the Theme 11 receipt on AJAX refreshes).
+	 */
+	public function t11SpaceName()
+	{
+		if (!$this->_is('space_id'))
+		{
+			return '';
+		}
+		$space = pjSpaceModel::factory()
+			->join('pjMultiLang', "t2.model='pjSpace' AND t2.foreign_id=t1.id AND t2.field='name' AND t2.locale='".$this->getLocaleId()."'", 'left outer')
+			->select('t1.id, t2.content as name')
+			->find((int) $this->_get('space_id'))
+			->getData();
+		return isset($space['name']) ? $space['name'] : '';
+	}
+	
+	public function isTheme11()
+	{
+		$get = $this->_get->raw();
+		$theme = isset($get['theme']) ? $get['theme'] : (isset($this->option_arr['o_theme']) ? $this->option_arr['o_theme'] : 0);
+		return str_replace('theme', '', (string) $theme) === '11';
+	}
+	
+	/**
+	 * Extra CSS classes for the widget container (Theme 11 only): the step number drives the layout.
+	 */
+	public function t11Cls($step)
+	{
+		return $this->isTheme11() ? ' t11Page t11Step' . (int) $step : '';
+	}
+	
 	public function pjActionLoadCss()
 	{
 		$this->setLayout('pjActionEmpty');
@@ -236,7 +312,32 @@ class pjFront extends pjAppController
 			array('file' => 'pjCarParkBooking.css', 'path' => PJ_CSS_PATH),
 			array('file' => "$theme.css", 'path' => PJ_CSS_PATH.'themes/')
 		);
+		// cache busting: the stylesheet is always revalidated and only re-sent when a file or a design option changed
+		$sig = array($theme);
+		foreach ($arr as $item)
+		{
+			$sig[] = @filemtime($item['path'] . $item['file']);
+		}
+		if ($theme == 'theme11')
+		{
+			$sig[] = pjTheme11::buildCss($this->option_arr) . pjTheme11::fontImport($this->option_arr);
+		}
+		$etag = '"' . md5(serialize($sig)) . '"';
+		header('Cache-Control: no-cache, must-revalidate');
+		header('ETag: ' . $etag);
+		$inm = isset($_SERVER['HTTP_IF_NONE_MATCH']) ? str_replace(array('W/', '-gzip', '-br'), '', trim($_SERVER['HTTP_IF_NONE_MATCH'])) : '';
+		if ($inm === $etag)
+		{
+			header('HTTP/1.1 304 Not Modified');
+			exit;
+		}
 		header("Content-Type: text/css; charset=utf-8");
+		$theme11_design = '';
+		if($theme == 'theme11')
+		{
+			$theme11_design = pjTheme11::buildCss($this->option_arr);
+			echo pjTheme11::fontImport($this->option_arr);
+		}
 		foreach ($arr as $item)
 		{
 			ob_start();
@@ -259,11 +360,16 @@ class pjFront extends pjAppController
 				) . "\n";
 			}
 		}
+		if($theme11_design != '')
+		{
+			echo str_replace("pjWrapper", "pjWrapperCarParkBooking_" . $theme, $theme11_design) . "\n";
+		}
 		exit;
 	}
 	
 	public function pjActionLoad()
 	{
+		header('Cache-Control: no-cache, must-revalidate');
 		$this->setAjax(false);
 	    $this->setLayout('pjActionFront');
 		ob_start();
@@ -343,6 +449,8 @@ class pjFront extends pjAppController
 			$get = $this->_get->raw();
 			if(isset($get['code']))
 			{
+				# Strip whitespace and zero-width characters, an empty code is never valid
+				$get['code'] = trim(preg_replace('/[\x{200B}-\x{200D}\x{2060}\x{FEFF}]/u', '', (string) $get['code']));
 				$from = $this->_get("from");
 				$to = $this->_get("to");
 				
@@ -528,6 +636,23 @@ class pjFront extends pjAppController
 					$this->set('space', $space);
 					$this->set('rental_days', $rental_days);
 					$this->set('extra_arr', $extra_arr);
+					if ($this->isTheme11())
+					{
+						# Theme 11 shows the running receipt next to the extras
+						$sel_extras = $this->_is('extras') ? $this->_get('extras') : null;
+						$sel_code = $this->_is('code') ? $this->_get('code') : null;
+						$t11_price = pjAppController::getPrice($this->option_arr, $space_id, $from_ts, $to_ts, $rental_days, $this->getLocaleId(), $sel_code, $sel_extras);
+						if (isset($t11_price['discount_formatted']))
+						{
+							$t11_price['discount_text'] = $t11_price['discount_formatted'] . " " . __('front_discount_text', true);
+						}
+						$this->set('t11_rcpt', array(
+							'price' => $t11_price,
+							'extra_arr' => $t11_price['extra_compilation']['extra_arr'],
+							'extra_price' => $t11_price['extra_compilation']['extra_price'],
+							'rental_days' => $rental_days
+						));
+					}
 					$this->set('status', 'OK');
 				}else{
 					$this->set('status', 'ERR');
@@ -555,7 +680,27 @@ class pjFront extends pjAppController
 				{
 					if ($this->_post->check('cp_checkout'))
 					{
-						$_SESSION[$this->defaultForm] = $this->_post->raw();
+						// Trim every submitted value and strip zero-width characters, so whitespace-only input is treated as empty
+						$form = self::t11CleanInput($this->_post->raw());
+						$required = array(
+							'o_bf_include_title' => 'c_title', 'o_bf_include_name' => 'c_name', 'o_bf_include_email' => 'c_email', 'o_bf_include_phone' => 'c_phone',
+							'o_bf_include_company' => 'c_company', 'o_bf_include_address' => 'c_address', 'o_bf_include_country' => 'c_country', 'o_bf_include_state' => 'c_state',
+							'o_bf_include_city' => 'c_city', 'o_bf_include_zip' => 'c_zip', 'o_bf_include_notes' => 'c_notes', 'o_bf_include_regno' => 'c_regno',
+							'o_bf_include_make' => 'c_make', 'o_bf_include_model' => 'c_model'
+						);
+						$missing = array();
+						foreach ($required as $opt => $field)
+						{
+							if (isset($this->option_arr[$opt]) && (int) $this->option_arr[$opt] === 3 && (!isset($form[$field]) || $form[$field] === ''))
+							{
+								$missing[] = $field;
+							}
+						}
+						if (!empty($missing))
+						{
+							pjAppController::jsonResponse(array('status' => 'ERR', 'code' => 212, 'fields' => $missing));
+						}
+						$_SESSION[$this->defaultForm] = $form;
 					
 						pjAppController::jsonResponse(array('status' => 'OK', 'code' => 211));
 					}else{

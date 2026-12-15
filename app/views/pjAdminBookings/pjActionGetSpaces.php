@@ -2,7 +2,7 @@
 ob_start();
 ?>
 <select id="space_id" name="space_id" class="form-control required" data-msg-required="<?php __('lblFieldRequired');?>">
-	<option value="">-- <?php __('lblChoose'); ?>--</option>
+	<option value="">-- <?php __('lblChoose'); ?> --</option>
 	<?php
 	foreach($tpl['space_arr'] as $space)
 	{
@@ -28,7 +28,7 @@ ob_start();
 	<tr>
 		<td>
 			<select name="extra_id[{INDEX}]" data-index="{INDEX}" class="form-control required cpExtraSelector" data-msg-required="<?php __('lblFieldRequired');?>">
-				<option value="">-- <?php __('lblChoose'); ?>--</option>
+				<option value="">-- <?php __('lblChoose'); ?> --</option>
 				<?php
 				foreach ($tpl['extra_arr'] as $k => $v)
 				{

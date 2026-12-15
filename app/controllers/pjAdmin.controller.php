@@ -48,6 +48,7 @@ class pjAdmin extends pjAppController
 		}
 		$inherits_arr = array(
 			'pjAdminOptions::pjActionUpdateTheme' => 'pjAdminOptions::pjActionPreview',
+			'pjAdminOptions::pjActionSaveDesign' => 'pjAdminOptions::pjActionPreview',
 			'pjAdminReports::pjActionPrintReport' => 'pjAdminReports::pjActionIndex',
 		    'pjAdminReports::pjActionCheckDates' => 'pjAdminReports::pjActionIndex',
 			'pjBasePermissions::pjActionResetPermission' => 'pjBasePermissions::pjActionUserPermission',

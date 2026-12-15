@@ -112,7 +112,8 @@ var pjQ = pjQ || {},
 		hide: <?php echo isset($get['hide']) && (int) $get['hide'] === 1 ? 1 : 0; ?>,
 		locale: <?php echo isset($get['locale']) && (int) $get['locale'] > 0 ? (int) $get['locale'] : $controller->pjActionGetLocale(); ?>,
 		entry_datetime_invalid_message: "<?php echo pjSanitize::clean(__('front_entry_datetime_invalid', true));?>",
-		exit_datetime_invalid_message: "<?php echo pjSanitize::clean(__('front_exit_datetime_invalid', true));?>"
+		exit_datetime_invalid_message: "<?php echo pjSanitize::clean(__('front_exit_datetime_invalid', true));?>",
+		promo_empty_message: "<?php echo pjSanitize::clean(__('front_promo_code_empty', true));?>"
 	};
 	createSessionId();
 	options.session_id = getSessionId();
@@ -133,7 +134,7 @@ var pjQ = pjQ || {},
 								<?php if($tpl['option_arr']['o_captcha_type_front'] == 'google'): ?>
 							    loadScript('https://www.google.com/recaptcha/api.js', function () {
 	                            <?php endif; ?>
-		                            loadScript("<?php echo PJ_INSTALL_URL . PJ_JS_PATH; ?>pjCarParkBooking.js", function () {
+		                            loadScript("<?php echo PJ_INSTALL_URL . PJ_JS_PATH; ?>pjCarParkBooking.js?v=<?php echo (int) @filemtime(PJ_INSTALL_PATH . PJ_JS_PATH . 'pjCarParkBooking.js'); ?>", function () {
 										CarParkBooking_<?php echo $index; ?> = new CarParkBooking(options);
 									});
 								<?php if($tpl['option_arr']['o_captcha_type_front'] == 'google'): ?>

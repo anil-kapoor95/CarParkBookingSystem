@@ -53,3 +53,24 @@ var jQuery_1_8_2 = jQuery_1_8_2 || jQuery.noConflict();
 		});
 	});
 })(jQuery_1_8_2);
+
+/* Whitespace: admin text fields are trimmed when left and again before any form is submitted (server side trims too) */
+(function () {
+	var collapse = !/Options|Payments|Notifications|Term/.test(location.search);
+	function clean(el) {
+		if (!el || !el.tagName || el.disabled || el.readOnly || el.hasAttribute('data-keep-spaces')) { return; }
+		var tag = el.tagName.toUpperCase(), t = (el.type || '').toLowerCase();
+		if (tag === 'INPUT') {
+			if (['text', 'email', 'tel', 'url', 'search', ''].indexOf(t) < 0) { return; }
+		} else if (tag !== 'TEXTAREA') { return; }
+		if (/pass|pwd/i.test((el.name || '') + ' ' + (el.id || ''))) { return; }
+		var v = el.value, n = v.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/^[\s]+|[\s]+$/g, '');
+		if (collapse && !/[\r\n]/.test(n)) { n = n.replace(/[ \t \u00A0]{2,}/g, ' '); }
+		if (n !== v) { el.value = n; }
+	}
+	document.addEventListener('focusout', function (e) { clean(e.target); }, true);
+	document.addEventListener('submit', function (e) {
+		var f = e.target, i;
+		if (f && f.elements) { for (i = 0; i < f.elements.length; i++) { clean(f.elements[i]); } }
+	}, true);
+})();

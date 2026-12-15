@@ -98,4 +98,75 @@ $CONFIG['permission_items_order'] = array(
     'pjAdminOptions_pjActionPreview',
     'pjAdminOptions_pjActionInstall',
 );
+/**
+ * Request whitespace normalisation. Runs once, before the framework copies $_GET / $_POST into its input objects,
+ * so every admin and front-end form (and every plugin) receives clean values:
+ *  - zero-width characters are removed, leading / trailing white space (incl. non-breaking spaces) is trimmed
+ *  - single-line values also get runs of spaces collapsed to one (settings / templates are only trimmed)
+ *  - passwords are never touched; multi-line text keeps its line breaks
+ */
+if (!function_exists('pjCpbCleanInput'))
+{
+	function pjCpbCleanInput($value, $key = '', $collapse = true, $depth = 0)
+	{
+		if (is_array($value))
+		{
+			if ($depth > 8)
+			{
+				return $value;
+			}
+			foreach ($value as $k => $v)
+			{
+				$value[$k] = pjCpbCleanInput($v, (string) $k, $collapse, $depth + 1);
+			}
+			return $value;
+		}
+		if (!is_string($value) || $value === '' || preg_match('/pass|pwd/i', (string) $key))
+		{
+			return $value;
+		}
+		$clean = preg_replace('/[\x{200B}-\x{200D}\x{2060}\x{FEFF}]/u', '', $value);
+		if ($clean === NULL)
+		{
+			return $value;
+		}
+		$trimmed = preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $clean);
+		if ($trimmed === NULL)
+		{
+			return $value;
+		}
+		if ($collapse && strpos($trimmed, "\n") === false && strpos($trimmed, "\r") === false)
+		{
+			$collapsed = preg_replace('/[ \t\x{00A0}]{2,}/u', ' ', $trimmed);
+			if ($collapsed !== NULL)
+			{
+				$trimmed = $collapsed;
+			}
+		}
+		return $trimmed;
+	}
+	
+	function pjCpbNormalizeRequest()
+	{
+		$script = isset($_SERVER['SCRIPT_NAME']) ? basename($_SERVER['SCRIPT_NAME']) : '';
+		$controller = isset($_GET['controller']) && is_string($_GET['controller']) ? $_GET['controller'] : '';
+		$action = isset($_GET['action']) && is_string($_GET['action']) ? $_GET['action'] : '';
+		// Payment gateway callbacks and cron are verified against the exact data the gateway sent
+		if (in_array($script, array('payments_webhook.php', 'cron.php'), true) || $controller == 'pjInstaller' || preg_match('/Webhook|Notify|IPN|Callback/i', $action) || (preg_match('/^pj(Paypal|PaypalExpress|Stripe|Authorize|Mollie|2checkout|Braintree|Skrill)$/i', $controller) && preg_match('/Confirm|Return|Cancel/i', $action)))
+		{
+			return;
+		}
+		// Option / template screens are only trimmed, never collapsed
+		$collapse = !preg_match('/Options$|Payments$|Notifications|Term/i', $controller . ' ' . $action);
+		if (isset($_POST) && is_array($_POST))
+		{
+			$_POST = pjCpbCleanInput($_POST, '', $collapse);
+		}
+		if (isset($_GET) && is_array($_GET))
+		{
+			$_GET = pjCpbCleanInput($_GET, '', $collapse);
+		}
+	}
+	pjCpbNormalizeRequest();
+}
 ?>

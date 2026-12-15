@@ -1,7 +1,8 @@
 <?php 
 $get = $controller->_get->raw();
 ?>
-<div class="container-fluid pjCpbContainer">
+<div class="container-fluid pjCpbContainer<?php echo $controller->t11Cls(5);?>">
+	<?php $t11_step = 5; include PJ_VIEWS_PATH . 'pjFront/elements/theme11_head.php'; ?>
 	<div class="panel panel-default pjCpbPanel">
 		<div class="panel-heading clearfix pjCpbHead">
 			<h1 class="panel-title pull-left pjCpbTitle"><?php __('front_review_confirm')?></h1><!-- /.panel-title pull-left pjCpbTitle -->
@@ -17,6 +18,8 @@ $get = $controller->_get->raw();
 			?>
 			<form id="pjCpbPreviewForm_<?php echo $get['index']?>" class="pjCpbCheckoutform" action="#" method="post">
 				<input type="hidden" name="cp_preview" value="1" />
+				<?php $t11 = $controller->isTheme11(); ?>
+				<?php if ($t11) { ?><div class="t11Main"><div class="t11Left"><?php } ?>
     			<div class="panel-body pjCpbBody">
     				<?php
     				
@@ -68,7 +71,7 @@ $get = $controller->_get->raw();
     							$personal_titles = __('personal_titles', true);
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_title'); ?>:</dt>
+    								<dt><?php __('front_title'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo isset($FORM['c_title']) ? @$personal_titles[$FORM['c_title']] : null;?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -77,7 +80,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_name'); ?>:</dt>
+    								<dt><?php __('front_name'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_name']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -86,7 +89,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_email'); ?>:</dt>
+    								<dt><?php __('front_email'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_email']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -95,7 +98,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_phone'); ?>:</dt>
+    								<dt><?php __('front_phone'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_phone']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -104,7 +107,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_company'); ?>:</dt>
+    								<dt><?php __('front_company'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_company']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -113,7 +116,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_address'); ?>:</dt>
+    								<dt><?php __('front_address'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_address']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -122,7 +125,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_country'); ?>:</dt>
+    								<dt><?php __('front_country'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo isset($tpl['country_arr']) ? pjSanitize::html($tpl['country_arr']['name']) : null; ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -131,7 +134,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_state'); ?>:</dt>
+    								<dt><?php __('front_state'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_state']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -140,7 +143,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_city'); ?>:</dt>
+    								<dt><?php __('front_city'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_city']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -149,7 +152,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_zip'); ?>:</dt>
+    								<dt><?php __('front_zip'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_zip']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -158,7 +161,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_notes'); ?>:</dt>
+    								<dt><?php __('front_notes'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(nl2br(@$FORM['c_notes'])); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -168,7 +171,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_regno'); ?>:</dt>
+    								<dt><?php __('front_regno'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_regno']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -177,7 +180,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_model'); ?>:</dt>
+    								<dt><?php __('front_model'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_model']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -186,7 +189,7 @@ $get = $controller->_get->raw();
     						{
     							?>
     							<dl class="dl-horizontal">
-    								<dt><?php __('front_make'); ?>:</dt>
+    								<dt><?php __('front_make'); ?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo pjSanitize::html(@$FORM['c_make']); ?></dd>
     							</dl><!-- /.dl-horizontal -->
     							<?php
@@ -202,9 +205,13 @@ $get = $controller->_get->raw();
     						<li class="list-group-item pjCpbFormSection">
     							<p class="pjCpbFormSectionTitle"><?php __('front_car_details');?></p><!-- /.pjCpbFormSectionTitle -->
     			
+    							<?php if ($controller->isTheme11()) { ?>
+    							<div class="t11CarDetails"><?php echo $ob_fields;?></div>
+    							<?php } else { ?>
     							<dl class="dl-horizontal">
     								<?php echo $ob_fields;?>
     							</dl><!-- /.dl-horizontal -->
+    							<?php } ?>
     						</li><!-- /.list-group-item pjCpbFormSection -->
     						<?php
     					}
@@ -234,51 +241,59 @@ $get = $controller->_get->raw();
     						<?php
     					} 
     					?>
+    					<?php ob_start(); ?>
     					<li class="list-group-item pjCpbFormSection">
     						<p class="pjCpbFormSectionTitle"><?php __('front_price');?>:</p><!-- /.pjCpbFormSectionTitle -->
     						<?php
     						$extra_price = isset($tpl['price']['extra_compilation']) ? (!empty($tpl['price']['extra_compilation']) ? $tpl['price']['extra_compilation']['extra_price'] : 0) : 0; 
     						?>
     						<dl class="dl-horizontal">
-    							<dt><?php __('front_car_space');?>:</dt>
+    							<dt><?php __('front_car_space');?><?php echo $controller->t11Colon();?></dt>
     							<dd><?php echo $tpl['price']['rental_price_formatted'];?></dd>
     		
-    							<dt><?php __('front_extras');?>:</dt>
+    							<dt><?php __('front_extras');?><?php echo $controller->t11Colon();?></dt>
     							<dd><?php echo pjCurrency::formatPrice($extra_price);?></dd>
     							<?php
     							if(isset($STORE['code']) && !empty($STORE['code']))
     							{ 
     								?>
-    								<dt><?php __('front_sub_total');?>:</dt>
+    								<dt><?php __('front_sub_total');?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo $tpl['price']['price_after_formatted'];?></dd>
     								<?php
     							}else{
     								?>
-    								<dt><?php __('front_sub_total');?>:</dt>
+    								<dt><?php __('front_sub_total');?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo $tpl['price']['price_formatted'];?></dd>
     								<?php
     							}
     							if($tpl['price']['tax'] > 0)
     							{ 
     								?>
-    								<dt><?php __('front_tax');?>:</dt>
+    								<dt><?php __('front_tax');?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo $tpl['price']['tax_formatted'];?></dd>
     								<?php
     							} 
     							?>
-    							<dt><?php __('front_total');?>:</dt>
-    							<dd><?php echo $tpl['price']['total_formatted'];?></dd>
+    							<dt class="pjCpbTotalDt"><?php __('front_total');?><?php echo $controller->t11Colon();?></dt>
+    							<dd class="pjCpbTotalDd"><?php echo $tpl['price']['total_formatted'];?></dd>
     							<?php
     							if($tpl['price']['deposit'] > 0)
     							{ 
     								?>
-    								<dt><?php __('front_deposit');?>:</dt>
+    								<dt><?php __('front_deposit');?><?php echo $controller->t11Colon();?></dt>
     								<dd><?php echo $tpl['price']['deposit_formatted'];?></dd>
     								<?php
     							} 
     							?>
     						</dl><!-- /.dl-horizontal -->
     					</li><!-- /.list-group-item pjCpbFormSection -->
+    					<?php
+    					$t11_price_li = ob_get_clean();
+    					if (!$t11)
+    					{
+    						echo $t11_price_li;
+    					}
+    					?>
     				</ul><!-- /.list-group pjCpbForm pjCpbFormConfirm -->
     			</div><!-- /.panel-body pjCpbBody -->
 			
@@ -286,6 +301,27 @@ $get = $controller->_get->raw();
 					<a href="#" class="btn btn-default pjCpbBtn pjCpbBtnPrimary pull-left pjCpbSelectorButton pjCpbBackToCheckout" data-space_id="<?php echo $tpl['space']['id'];?>"><i class="fa fa-angle-double-left"></i> <?php __('front_btn_back');?></a>
 					<input type="submit" class="btn btn-default pjCpbBtn pjCpbBtnPrimary pull-right pjCpbSelectorButton" value="<?php __('front_btn_confirm_booking')?>" />					
 				</div><!-- /.panel-footer clearfix text-right pjCpbFooter -->
+				<?php
+				if ($t11)
+				{
+					?>
+					</div><!-- /.t11Left -->
+					<div class="t11Right">
+						<div class="t11Receipt">
+							<span class="t11RcptTitle"><?php __('front_t11_receipt');?></span>
+							<?php
+							$P = $tpl['price'];
+							$P_extra_arr = $tpl['extra_arr'];
+							$P_days = $tpl['rental_days'];
+							$t11_space_name = $tpl['space']['name'];
+							include PJ_VIEWS_PATH . 'pjFront/elements/theme11_receipt.php';
+							?>
+						</div>
+					</div><!-- /.t11Right -->
+					</div><!-- /.t11Main -->
+					<?php
+				}
+				?>
 			</form>
 			
 			<div class="modal fade pjTbModal" id="pjCpbPreviewModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">

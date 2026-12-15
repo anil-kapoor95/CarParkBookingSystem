@@ -320,7 +320,31 @@ var jQuery = jQuery || $.noConflict();
 
     	if($('#hidden_code').length > 0)
 		{
+			installRestore.call(null);
 			reDrawCode.call(null);
+		}
+		
+		function installStore(key, val) {
+			try { window.localStorage.setItem("cpInstall_" + key, val); } catch (err) {}
+		}
+		
+		function installRestore() {
+			var $hide = $("input[name='install_hide']"),
+				$loc = $("select[name='install_locale']"),
+				hide = null, loc = null;
+			if (!$hide.length) {
+				return;
+			}
+			try {
+				hide = window.localStorage.getItem("cpInstall_hide");
+				loc = window.localStorage.getItem("cpInstall_locale");
+			} catch (err) {}
+			if (hide !== null) {
+				$hide.prop("checked", hide === "1");
+			}
+			if (loc !== null && $loc.find("option[value='" + loc + "']").length) {
+				$loc.val(loc);
+			}
 		}
 		
 		function reDrawCode() {
@@ -347,10 +371,12 @@ var jQuery = jQuery || $.noConflict();
             
 		}).on("change", "select[name='install_locale']", function(e) {
             
+            installStore.call(null, "locale", $(this).val());
             reDrawCode.call(null);
             
 		}).on("change", "input[name='install_hide']", function (e) {
 			
+			installStore.call(null, "hide", $(this).is(":checked") ? "1" : "0");
 			reDrawCode.call(null);
 			
 		}).on("change", "select[name='email_type']", function (e) {
@@ -439,6 +465,76 @@ var jQuery = jQuery || $.noConflict();
 			});
 		}
 	
+		/* Theme 11: "Customize design" panel */
+		if ($("#t11Admin").length) {
+			var $t11 = $("#t11Admin"),
+				t11Presets = $t11.data("presets"),
+				t11Shapes = $t11.data("shapes"),
+				t11Fonts = $t11.data("fonts"),
+				t11Vars = $t11.data("vars"),
+				t11Def = String($t11.data("default") || "boarding|spacegrotesk|soft|1px").split("|"),
+				t11Pal = $t11.find(".t11-pal-btn.on").data("pal") || "custom",
+				$t11Live = $("#t11Live");
+			function t11Refresh() {
+				$t11.find("[data-c]").each(function () {
+					var $i = $(this), key = $i.data("c");
+					$i.closest(".t11-color").find("code").text($i.val().toUpperCase());
+					if (t11Vars[key]) { $t11Live[0].style.setProperty(t11Vars[key], $i.val()); }
+				});
+				var shape = t11Shapes[$t11.find('input[name="t11_shape"]:checked').val()] || t11Shapes.soft,
+					font = $t11.find('input[name="t11_font"]:checked').val();
+				$t11Live[0].style.setProperty("--r", shape[0]);
+				$t11Live[0].style.setProperty("--ri", shape[1]);
+				$t11Live[0].style.setProperty("--rb", shape[2]);
+				$t11Live[0].style.setProperty("--tip", shape[3] || "14px");
+				$t11Live[0].style.setProperty("--ov", shape[4] || "-8px");
+				$t11Live[0].style.setProperty("--bw", $t11.find('input[name="t11_bw"]:checked').val());
+				$t11Live[0].style.setProperty("--font", t11Fonts[font] || "'Space Grotesk'");
+				$t11.find(".t11-font, .t11-seg label").each(function () {
+					$(this).toggleClass("on", $(this).find("input").prop("checked"));
+				});
+			}
+			t11Refresh();
+			$t11.on("click", ".t11-pal-btn", function () {
+				var key = $(this).data("pal"), p = t11Presets[key];
+				if (!p) { return; }
+				t11Pal = key;
+				$t11.find(".t11-pal-btn").removeClass("on");
+				$(this).addClass("on");
+				$t11.find("[data-c]").each(function () { $(this).val(p[$(this).data("c")].toLowerCase()); });
+				t11Refresh();
+			}).on("input change", "[data-c]", function () {
+				t11Pal = "custom";
+				$t11.find(".t11-pal-btn").removeClass("on");
+				t11Refresh();
+			}).on("change", 'input[name="t11_font"], input[name="t11_shape"], input[name="t11_bw"]', t11Refresh)
+			.on("click", "#t11Reset", function () {
+				$t11.find('.t11-pal-btn[data-pal="' + t11Def[0] + '"]').trigger("click");
+				$t11.find('input[name="t11_font"][value="' + t11Def[1] + '"]').prop("checked", true);
+				$t11.find('input[name="t11_shape"][value="' + t11Def[2] + '"]').prop("checked", true);
+				$t11.find('input[name="t11_bw"][value="' + t11Def[3] + '"]').prop("checked", true);
+				t11Refresh();
+			}).on("click", "#t11Save", function () {
+				var design = {palette: t11Pal, colors: {}, font: $t11.find('input[name="t11_font"]:checked').val(), shape: $t11.find('input[name="t11_shape"]:checked').val(), bw: $t11.find('input[name="t11_bw"]:checked').val()};
+				$t11.find("[data-c]").each(function () { design.colors[$(this).data("c")] = $(this).val(); });
+				$.post("index.php?controller=pjAdminOptions&action=pjActionSaveDesign", {design: design}).done(function (res) {
+					if (res && res.status === "OK") {
+						$("#t11Msg").stop(true, true).fadeIn(150).delay(2200).fadeOut(300);
+						// show the new design in the preview below
+						var frame = document.getElementById("iframeEditor");
+						if (frame && frame.contentWindow) { frame.contentWindow.location.reload(); }
+					}
+				});
+			});
+			$(document).on("click", "#t11Open", function () {
+				$("#t11Drawer").addClass("open");
+			}).on("click", "#t11Close", function () {
+				$("#t11Drawer").removeClass("open");
+			}).on("click", "#t11Drawer", function (e) {
+				if (e.target === this) { $(this).removeClass("open"); }
+			});
+		}
+
 		$(document).on('click', '.device-view', function (e) {
 			e.preventDefault();
 	
@@ -482,6 +578,10 @@ var jQuery = jQuery || $.noConflict();
 		    	}
 		    });
 	
+		    // the design panel belongs to Theme 11 only
+		    var t11On = ($this.data("index") === "theme11");
+		    $("#t11Open").toggle(t11On);
+		    
 		    var $link = $(".open-new-window");
 		    if ($link.length) {
 		    	$link.attr("href", $link.attr("href").replace(/(&?theme=)\d+/, '$1' + $this.data("index")));

@@ -1,4 +1,5 @@
-<div class="container-fluid pjCpbContainer">
+<div class="container-fluid pjCpbContainer<?php echo $controller->t11Cls(6);?>">
+	<?php $t11_step = 6; include PJ_VIEWS_PATH . 'pjFront/elements/theme11_head.php'; ?>
 	<div class="panel panel-default pjCpbPanel">
 		<div class="panel-heading clearfix pjCpbHead">
 			<h1 class="panel-title pull-left pjCpbTitle"><?php __('front_booking_completed')?></h1><!-- /.panel-title pull-left pjCpbTitle -->
@@ -10,6 +11,10 @@
 		</div><!-- /.panel-heading clearfix pjCpbHead -->
 		<div class="panel-body pjCpbBody">
 			<?php
+			if ($controller->isTheme11())
+			{
+				?><div class="t11Check" aria-hidden="true">&#10003;</div><?php
+			}
 			if (isset($tpl['get']['payment_method']))
 			{
 				$status = __('front_booking_statuses', true);

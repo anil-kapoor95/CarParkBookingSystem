@@ -12,7 +12,10 @@
         $cnt = count($controller->getCss());
         foreach ($controller->getCss() as $i => $css)
         {
-        	echo '<link rel="stylesheet" href="'.(isset($css['remote']) && $css['remote'] ? NULL : PJ_INSTALL_URL).$css['path'].$css['file'].'">';
+        	$_pj_cremote = isset($css['remote']) && $css['remote'];
+        	$_pj_cfs = rtrim(PJ_INSTALL_PATH, '/\\') . '/' . ltrim($css['path'].$css['file'], '/');
+        	$_pj_cver = (!$_pj_cremote && @file_exists($_pj_cfs)) ? '?v=' . @filemtime($_pj_cfs) : '';
+        	echo '<link rel="stylesheet" href="'.($_pj_cremote ? NULL : PJ_INSTALL_URL).$css['path'].$css['file'].$_pj_cver.'">';
         	echo "\n";
         	if ($i < $cnt - 1)
         	{

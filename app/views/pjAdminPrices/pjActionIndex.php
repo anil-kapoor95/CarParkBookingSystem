@@ -77,7 +77,7 @@ $date_format = pjUtil::toBootstrapDate($tpl['option_arr']['o_date_format']);
 													<div class="form-group">
 														<div>
 															<select class="form-control required" name="space_id[<?php echo $price['id'];?>]" data-msg-required="<?php __('lblFieldRequired');?>">
-																<option value="">-- <?php __('lblChoose'); ?>--</option>
+																<option value="">-- <?php __('lblChoose'); ?> --</option>
 																<?php
 																foreach ($tpl['space_arr'] as $space)
 																{

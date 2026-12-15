@@ -133,10 +133,33 @@
 			this.opts = opts;
 			this.container = document.getElementById("cpContainer_" + this.opts.index);
 			this.$container = pjQ.$(this.container);
+			// Whitespace: text fields are trimmed when left and again before a form is submitted
+			if (self.container && self.container.addEventListener) {
+				var cleanField = function (el) {
+					if (!el || !el.tagName || el.disabled || el.readOnly || el.hasAttribute('data-keep-spaces')) { return; }
+					var tag = el.tagName.toUpperCase(), t = (el.type || '').toLowerCase();
+					if (tag === 'INPUT') {
+						if (['text', 'email', 'tel', 'url', 'search', ''].indexOf(t) < 0) { return; }
+					} else if (tag !== 'TEXTAREA') { return; }
+					if (/pass|pwd/i.test((el.name || '') + ' ' + (el.id || ''))) { return; }
+					var v = el.value, n = v.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/^[\s]+|[\s]+$/g, '');
+					if (!/[\r\n]/.test(n)) { n = n.replace(/[ \t \u00A0]{2,}/g, ' '); }
+					if (n !== v) { el.value = n; }
+				};
+				self.container.addEventListener('focusout', function (e) { cleanField(e.target); }, true);
+				self.container.addEventListener('submit', function (e) {
+					var f = e.target, i;
+					if (f && f.elements) { for (i = 0; i < f.elements.length; i++) { cleanField(f.elements[i]); } }
+				}, true);
+			}
 			
 			this.$container.on("click.cp", ".cpSelectorLocale", function (e) {
 				if (e && e.preventDefault) {
 					e.preventDefault();
+				}
+				if (pjQ.$(this).hasClass("pjCpbBtnActive"))
+				{
+					return false;
 				}
 				var locale = pjQ.$(this).data("id");
 				self.opts.locale = locale;
@@ -228,7 +251,20 @@
 					e.preventDefault();
 				}
 				var $frmCheckout = pjQ.$('#pjCpbCheckoutform_' + self.opts.index),
-					code = $frmCheckout.find("input[name='code']").val();
+					code = String($frmCheckout.find("input[name='code']").val() || '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/^\s+|\s+$/g, '');
+				$frmCheckout.find("input[name='code']").val(code);
+				if(code == '')
+				{
+					var $invalid = pjQ.$('#pjCpbPromoContainer_' + self.opts.index).next(),
+						$msg = $invalid.find('strong');
+					if ($msg.data('default') === undefined) {
+						$msg.data('default', $msg.text());
+					}
+					$msg.text(self.opts.promo_empty_message || $msg.data('default'));
+					$invalid.stop(true, true).show().delay(2000).fadeOut(function () {
+						$msg.text($msg.data('default'));
+					});
+				}
 				if(code != '')
 				{
 					self.disableButtons.call(self);
@@ -236,6 +272,7 @@
 						if(data != '100')
 						{
 							pjQ.$('#pjCpbPromoContainer_' + self.opts.index).html(data).show();
+							pjQ.$('#pjCpbPromoContainer_' + self.opts.index).closest('.t11Promo').addClass('t11PromoOn');
 							self.loadPrices.call(self);
 						}else{
 							self.enableButtons.call(self);
@@ -254,6 +291,7 @@
 					if(data.code == '200')
 					{
 						pjQ.$('#pjCpbPromoContainer_' + self.opts.index).hide();
+						pjQ.$('#pjCpbPromoContainer_' + self.opts.index).closest('.t11Promo').removeClass('t11PromoOn').find("input[name='code']").val('');
 						self.loadPrices.call(self);
 					}
 				}).fail(function () {
@@ -390,7 +428,7 @@
 			var self = this,
 				index = this.opts.index;
 			self.disableButtons.call(self);
-			pjQ.$.get([this.opts.folder, "index.php?controller=pjFront&action=pjActionGetPrices", "&session_id=", self.opts.session_id].join("")).done(function (data) {
+			pjQ.$.get([this.opts.folder, "index.php?controller=pjFront&action=pjActionGetPrices", "&session_id=", self.opts.session_id].join(""), {"theme": this.opts.theme}).done(function (data) {
 				pjQ.$('#pjCpbPriceContainer_' + self.opts.index).html(data);
 				self.enableButtons.call(self);
 			}).fail(function () {
@@ -467,6 +505,159 @@
 							};
 						var $dt_from = pjQ.$('.pjCpbDateTimeFrom'),
 							$dt_to = pjQ.$('.pjCpbDateTimeTo');
+						if (self.$container.find('.t11Dates').length > 0) {
+							/* Theme 11: day strip, month arrows, quick picks and time selects. They fill the real "from" / "to" fields. */
+							(function () {
+								var $root = self.$container.find('.t11Dates'),
+									fmt = $optionsEle.data('format'),
+									tfmt = $optionsEle.data('timeformat') || 'HH:mm',
+									mon = String($optionsEle.data('months')).split('_'),
+									wdn = String($optionsEle.data('days')).split('_'),
+									$cards = $root.find('.t11Card'),
+									$strip = $root.find('.t11Strip'),
+									$alert = $root.find('.t11Alert'),
+									todayM = moment(today),
+									pick = 'in',
+									inM = moment($dt_from.val(), fmt),
+									outM = moment($dt_to.val(), fmt),
+									dIn, dOut, tIn, tOut, cm;
+								if (!inM.isValid()) { inM = moment(today).add(1, 'days').hour(10).minute(0); }
+								if (!outM.isValid() || outM.valueOf() <= inM.valueOf()) { outM = inM.clone().add(1, 'days'); }
+								dIn = inM.clone().startOf('day');
+								dOut = outM.clone().startOf('day');
+								tIn = inM.hours() * 60 + inM.minutes();
+								tOut = outM.hours() * 60 + outM.minutes();
+								cm = dIn.clone().startOf('month');
+								
+								function lbl(tpl, n) { return String(tpl).replace('%s', n); }
+								function dow(m) { return wdn[m.day()]; }
+								function timeText(mins) { return moment(today).startOf('day').add(mins, 'minutes').format(tfmt); }
+								/* Time picker: separate hour and minute lists (plus AM/PM for a 12-hour time format) */
+								var twelve = /a/i.test(tfmt);
+								function pad(n) { return (n < 10 ? '0' : '') + n; }
+								function fillTimes($box, cur) {
+									var h24 = Math.floor(cur / 60), mi = cur % 60, h = '', i, hv, lab, hsel, apSel = h24 >= 12 ? 'pm' : 'am';
+									h += '<select class="t11Time t11Hh" data-p="h" aria-label="' + $root.data('hour-lbl') + '">';
+									if (twelve) {
+										hsel = h24 % 12 === 0 ? 12 : h24 % 12;
+										for (i = 1; i <= 12; i++) { h += '<option value="' + i + '"' + (i === hsel ? ' selected' : '') + '>' + pad(i) + '</option>'; }
+									} else {
+										for (i = 0; i < 24; i++) { h += '<option value="' + i + '"' + (i === h24 ? ' selected' : '') + '>' + pad(i) + '</option>'; }
+									}
+									h += '</select><span class="t11Colon">:</span><select class="t11Time t11Mm" data-p="m" aria-label="' + $root.data('min-lbl') + '">';
+									for (i = 0; i < 60; i += 5) { h += '<option value="' + i + '"' + (i === mi ? ' selected' : '') + '>' + pad(i) + '</option>'; }
+									if (mi % 5 !== 0) { h += '<option value="' + mi + '" selected>' + pad(mi) + '</option>'; }
+									h += '</select>';
+									if (twelve) {
+										h += '<select class="t11Time t11Ap" data-p="a" aria-label="' + $root.data('hour-lbl') + '">'
+											+ '<option value="am"' + (apSel === 'am' ? ' selected' : '') + '>' + moment(today).startOf('day').format(/A/.test(tfmt) ? 'A' : 'a') + '</option>'
+											+ '<option value="pm"' + (apSel === 'pm' ? ' selected' : '') + '>' + moment(today).startOf('day').add(12, 'hours').format(/A/.test(tfmt) ? 'A' : 'a') + '</option></select>';
+									}
+									$box.html(h);
+								}
+								function readTime($box) {
+									var hh = parseInt($box.find('[data-p="h"]').val(), 10) || 0, mm = parseInt($box.find('[data-p="m"]').val(), 10) || 0;
+									if (twelve) {
+										hh = hh % 12;
+										if ($box.find('[data-p="a"]').val() === 'pm') { hh += 12; }
+									}
+									return hh * 60 + mm;
+								}
+								function startMs() { return dIn.valueOf() + tIn * 60000; }
+								function endMs() { return dOut.valueOf() + tOut * 60000; }
+								function duration() {
+									var mins = Math.round((endMs() - startMs()) / 60000), hrs, n;
+									if (mins <= 0) { return {txt: '', hrs: 0}; }
+									hrs = Math.round(mins / 6) / 10;
+									if (mins % 1440 === 0) { n = mins / 1440; return {txt: lbl(n === 1 ? $root.data('day') : $root.data('days'), n), hrs: hrs}; }
+									return {txt: lbl(hrs === 1 ? $root.data('hour') : $root.data('hours'), hrs), hrs: hrs};
+								}
+								function sync() {
+									$dt_from.val(dIn.clone().add(tIn, 'minutes').format(fmt));
+									$dt_to.val(dOut.clone().add(tOut, 'minutes').format(fmt));
+									$dt_to.attr('data-min', dIn.clone().add(tIn, 'minutes').format('YYYY-MM-DD-HH-mm-0'));
+								}
+								function draw() {
+									var dim = cm.daysInMonth(), h = '', d, dt, c, d0, d1, dur = duration();
+									$cards.eq(0).find('.t11Big').text(dIn.date());
+									$cards.eq(0).find('.t11Dow').text(dow(dIn) + ', ' + mon[dIn.month()] + ' ' + dIn.year());
+									$cards.eq(1).find('.t11Big').text(dOut.date());
+									$cards.eq(1).find('.t11Dow').text(dow(dOut) + ', ' + mon[dOut.month()] + ' ' + dOut.year());
+									$cards.removeClass('en').filter('[data-pick="' + pick + '"]').addClass('en');
+									$root.find('.t11Days').text(dur.txt);
+									$root.find('.t11Total').text(lbl(dur.hrs === 1 ? $root.data('hour') : $root.data('hours'), dur.hrs));
+									$root.find('.t11Quick button').each(function () {
+										var n = parseInt(pjQ.$(this).data('n'), 10);
+										pjQ.$(this).toggleClass('on', dOut.diff(dIn, 'days') === n && tIn === tOut);
+									});
+									$root.find('.t11Month').text(mon[cm.month()] + ' ' + cm.year());
+									$root.find('.t11Prev').prop('disabled', cm.valueOf() <= todayM.clone().startOf('month').valueOf());
+									for (d = 1; d <= dim; d++) {
+										dt = cm.clone().date(d);
+										c = [];
+										if (dt.day() === 0 || dt.day() === 6) { c.push('wk'); }
+										if (dt.valueOf() < todayM.valueOf()) { c.push('off'); }
+										if (dt.valueOf() === dIn.valueOf() || dt.valueOf() === dOut.valueOf()) { c.push('edge'); }
+										else if (dt.valueOf() > dIn.valueOf() && dt.valueOf() < dOut.valueOf()) { c.push('in'); }
+										h += '<div class="' + c.join(' ') + '" data-t="' + dt.valueOf() + '">' + wdn[dt.day()] + '<b>' + d + '</b></div>';
+									}
+									$strip.html(h);
+									$root.find('.t11CalHint').text(pick === 'in' ? $root.data('pick-in') : $root.data('pick-out'));
+									var $edge = $strip.find('.edge').first();
+									if ($edge.length) { $strip.scrollLeft(Math.max(0, $edge[0].offsetLeft - 60)); }
+								}
+								function check() {
+									var bad = endMs() <= startMs();
+									$frmSearch.data('t11bad', bad);
+									if (bad) { $alert.text($root.data('bad')).show(); } else { $alert.hide(); }
+									return !bad;
+								}
+								function changed(validate) {
+									sync();
+									check();
+									draw();
+									if (validate !== false && $frmSearch.data('t11bad') !== true) { validateTime($frmSearch, $dt_from); }
+								}
+								fillTimes($cards.eq(0).find('.t11TimeBox'), tIn);
+								fillTimes($cards.eq(1).find('.t11TimeBox'), tOut);
+								
+								$root.on('click', '.t11Strip div:not(.off)', function () {
+									var day = moment(parseInt(pjQ.$(this).data('t'), 10)).startOf('day'), gap;
+									if (pick === 'in') {
+										gap = Math.max(0, dOut.diff(dIn, 'days'));
+										dIn = day;
+										dOut = day.clone().add(gap, 'days');
+										pick = 'out';
+									} else {
+										dOut = day;
+										pick = 'in';
+									}
+									changed();
+								}).on('click', '.t11Card', function (e) {
+									if (pjQ.$(e.target).closest('select').length) { return; }
+									pick = pjQ.$(this).data('pick');
+									draw();
+								}).on('change', '.t11Time', function () {
+									var $box = pjQ.$(this).closest('.t11TimeBox'), v = readTime($box);
+									if ($box.data('w') === 'in') { tIn = v; } else { tOut = v; }
+									changed();
+								}).on('click', '.t11Quick button', function () {
+									dOut = dIn.clone().add(parseInt(pjQ.$(this).data('n'), 10), 'days');
+									tOut = tIn;
+									fillTimes($cards.eq(1).find('.t11TimeBox'), tOut);
+									pick = 'in';
+									changed();
+								}).on('click', '.t11Prev', function () {
+									cm.add(-1, 'months');
+									draw();
+								}).on('click', '.t11Next', function () {
+									cm.add(1, 'months');
+									draw();
+								});
+								changed(false);
+							})();
+						} else {
+
 						$dt_from.datetimepicker(datetimeOptions).on('dp.change', function (e) {
 							var $from = e.date.valueOf(),
 								$to = $dt_to.data("DateTimePicker").date().valueOf();
@@ -492,6 +683,7 @@
 							$dt_from.data("DateTimePicker").maxDate(e.date);
 							validateTime($frmSearch, pjQ.$(this));
 						});
+						}
 					}
 					
 					if($frmSearch.length > 0 && validate)
@@ -548,6 +740,9 @@
 				            },
 							submitHandler: function (form) {
 								
+								if ($frmSearch.data('t11bad') === true) {
+									return false;
+								}
 								if($frmSearch.find('#from').attr('data-wt') == 'open' && $frmSearch.find('#to').attr('data-wt') == 'open')
 								{
 									self.disableButtons.call(self);
@@ -723,6 +918,14 @@
 								pjQ.$.post([self.opts.folder, "index.php?controller=pjFront&action=pjActionCheckout", "&session_id=", self.opts.session_id].join(""), $form.serialize()).done(function (data) {
 									if (data.status == "OK") {
 										hashBang("#!/Preview");
+									} else {
+										// required value was blank (e.g. only invisible characters): show the standard required message
+										var errs = {};
+										pjQ.$.each(data.fields || [], function (i, name) {
+											errs[name] = pjQ.$.validator.messages.required;
+										});
+										self.enableButtons.call(self);
+										pjQ.$(form).validate().showErrors(errs);
 									}
 								}).fail(function () {
 									self.enableButtons.call(self);
