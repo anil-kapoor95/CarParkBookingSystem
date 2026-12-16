@@ -555,6 +555,12 @@
 									}
 									$box.html(h);
 								}
+								function t11CloseList() { pjQ.$('.t11List').remove(); }
+								pjQ.$(document).off('mousedown.t11l keydown.t11l').on('mousedown.t11l', function (e) {
+									if (!pjQ.$(e.target).closest('.t11List, .t11Time').length) { t11CloseList(); }
+								}).on('keydown.t11l', function (e) {
+									if (e.which === 27) { t11CloseList(); }
+								});
 								function readTime($box) {
 									var hh = parseInt($box.find('[data-p="h"]').val(), 10) || 0, mm = parseInt($box.find('[data-p="m"]').val(), 10) || 0;
 									if (twelve) {
@@ -634,9 +640,27 @@
 									}
 									changed();
 								}).on('click', '.t11Card', function (e) {
-									if (pjQ.$(e.target).closest('select').length) { return; }
+									if (pjQ.$(e.target).closest('select, .t11List').length) { return; }
 									pick = pjQ.$(this).data('pick');
 									draw();
+								}).on('mousedown', '.t11Time', function (e) {
+									/* Keep the hour/minute list inside the widget (the native list can open outside of it) */
+									var $sel = pjQ.$(this), $box = $sel.closest('.t11TimeBox'), open = $box.find('.t11List').data('for') === $sel[0], list = '', cur = $sel.val();
+									e.preventDefault();
+									t11CloseList();
+									if (open) { return; }
+									$sel.find('option').each(function () {
+										list += '<li data-v="' + this.value + '" role="option"' + (this.value === cur ? ' class="on"' : '') + '>' + pjQ.$(this).text() + '</li>';
+									});
+									var $ul = pjQ.$('<ul class="t11List" role="listbox">' + list + '</ul>').data('for', $sel[0]).appendTo($box);
+									$ul.css({left: $sel[0].offsetLeft, top: $sel[0].offsetTop + $sel[0].offsetHeight + 2});
+									var $on = $ul.find('li.on');
+									if ($on.length) { $ul.scrollTop($on[0].offsetTop - 60); }
+								}).on('click', '.t11List li', function (e) {
+									var $ul = pjQ.$(this).closest('.t11List'), $sel = pjQ.$($ul.data('for'));
+									e.stopPropagation();
+									$sel.val(pjQ.$(this).data('v')).trigger('change');
+									t11CloseList();
 								}).on('change', '.t11Time', function () {
 									var $box = pjQ.$(this).closest('.t11TimeBox'), v = readTime($box);
 									if ($box.data('w') === 'in') { tIn = v; } else { tOut = v; }

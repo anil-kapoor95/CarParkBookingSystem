@@ -303,7 +303,7 @@
 #pjWrapper .t11CardTx{min-width:0}
 #pjWrapper .t11CardTx small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--t11-accent)}
 #pjWrapper .t11CardTx b{display:block;color:var(--t11-heading);font-size:16px;margin:2px 0 6px}
-#pjWrapper .t11TimeBox{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+#pjWrapper .t11TimeBox{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%}
 #pjWrapper .t11TimeBox .t11Colon{font-weight:800;color:var(--t11-heading)}
 #pjWrapper .t11Time{border:var(--t11-bw) solid var(--t11-line);background:var(--t11-soft);color:var(--t11-heading);border-radius:var(--t11-rb);padding:4px 8px;font-size:13px;font-weight:700;font-family:inherit;outline:0;height:auto;width:auto;max-width:100%}
 #pjWrapper .t11Time:focus{border-color:var(--t11-accent)}
@@ -420,3 +420,8 @@
 /* step 3: the two summary lines read as one block, like steps 4 and 5 */
 #pjWrapper .t11Step3 .t11Left>.pjCpbFromPrev:first-of-type{margin-bottom:0;padding-bottom:6px;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 #pjWrapper .t11Step3 .t11Left>.pjCpbFromPrev:first-of-type+.pjCpbFromPrev{margin-bottom:14px;padding-top:6px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+
+#pjWrapper .t11List{position:absolute;z-index:50;margin:0;padding:4px;list-style:none;max-height:176px;min-width:64px;overflow-y:auto;background:#FFFFFF;border:var(--t11-bw) solid var(--t11-line);border-radius:var(--t11-rb);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#pjWrapper .t11List li{padding:5px 10px;font-size:13px;font-weight:700;color:var(--t11-heading);border-radius:6px;cursor:pointer;text-align:center}
+#pjWrapper .t11List li:hover{background:var(--t11-soft)}
+#pjWrapper .t11List li.on{background:var(--t11-accent);color:#FFFFFF}
