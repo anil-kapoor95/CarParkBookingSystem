@@ -573,10 +573,18 @@
 								function endMs() { return dOut.valueOf() + tOut * 60000; }
 								function duration() {
 									var mins = Math.round((endMs() - startMs()) / 60000), hrs, n;
-									if (mins <= 0) { return {txt: '', hrs: 0}; }
+									if (mins <= 0) { return {txt: '', hrs: 0, n: 0}; }
 									hrs = Math.round(mins / 6) / 10;
-									if (mins % 1440 === 0) { n = mins / 1440; return {txt: lbl(n === 1 ? $root.data('day') : $root.data('days'), n), hrs: hrs}; }
-									return {txt: lbl(hrs === 1 ? $root.data('hour') : $root.data('hours'), hrs), hrs: hrs};
+									/* Same rule as the server (Options / Price based on), so the days shown here match the next steps and the price */
+									n = dOut.diff(dIn, 'days');
+									switch ($optionsEle.data('pricebased')) {
+										case 'Night': break;
+										case '24Hour': n = Math.ceil(mins / 1440); break;
+										default: n += 1;
+									}
+									if (n < 1) { n = 1; }
+									if ($optionsEle.data('pricebased') === 'Night') { return {txt: lbl(n === 1 ? $root.data('night') : $root.data('nights'), n), hrs: hrs, n: n}; }
+									return {txt: lbl(n === 1 ? $root.data('day') : $root.data('days'), n), hrs: hrs, n: n};
 								}
 								function sync() {
 									$dt_from.val(dIn.clone().add(tIn, 'minutes').format(fmt));
@@ -594,7 +602,7 @@
 									$root.find('.t11Total').text(lbl(dur.hrs === 1 ? $root.data('hour') : $root.data('hours'), dur.hrs));
 									$root.find('.t11Quick button').each(function () {
 										var n = parseInt(pjQ.$(this).data('n'), 10);
-										pjQ.$(this).toggleClass('on', dOut.diff(dIn, 'days') === n && tIn === tOut);
+										pjQ.$(this).toggleClass('on', dur.n === n);
 									});
 									$root.find('.t11Month').text(mon[cm.month()] + ' ' + cm.year());
 									$root.find('.t11Prev').prop('disabled', cm.valueOf() <= todayM.clone().startOf('month').valueOf());
@@ -666,8 +674,16 @@
 									if ($box.data('w') === 'in') { tIn = v; } else { tOut = v; }
 									changed();
 								}).on('click', '.t11Quick button', function () {
-									dOut = dIn.clone().add(parseInt(pjQ.$(this).data('n'), 10), 'days');
-									tOut = tIn;
+									/* Quick pick = number of billed days, using the same rule as the price (Options / Price based on) */
+									var qn = parseInt(pjQ.$(this).data('n'), 10);
+									if ($optionsEle.data('pricebased') === 'Day') {
+										dOut = dIn.clone().add(qn - 1, 'days');
+										tOut = tIn;
+										if (qn === 1) { tOut = tIn < 1380 ? Math.min(tIn + 60, 1439) : 1439; if (tOut <= tIn) { dOut = dIn.clone().add(1, 'days'); tOut = tIn; } }
+									} else {
+										dOut = dIn.clone().add(qn, 'days');
+										tOut = tIn;
+									}
 									fillTimes($cards.eq(1).find('.t11TimeBox'), tOut);
 									pick = 'in';
 									changed();

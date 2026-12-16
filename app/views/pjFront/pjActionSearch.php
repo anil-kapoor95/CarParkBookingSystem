@@ -42,7 +42,7 @@ $get = $controller->_get->raw();
 				}
 				?>
 				<form id="pjCpSearchForm_<?php echo $get['index']?>" action="#" method="post">
-					<div id="pjCpCalendarLocale_<?php echo $get['index']?>" style="display:none;" data-wstart="<?php echo (int) $tpl['option_arr']['o_week_start']; ?>" data-dateformat="<?php echo pjUtil::toMomemtJS($tpl['option_arr']['o_date_format']); ?>" data-format="<?php echo pjUtil::toMomemtJS($tpl['option_arr']['o_date_format']); ?> <?php echo $time_format;?>" data-timeformat="<?php echo $time_format;?>" data-months="<?php echo implode("_", $months);?>" data-days="<?php echo implode("_", $short_days);?>"></div>
+					<div id="pjCpCalendarLocale_<?php echo $get['index']?>" style="display:none;" data-wstart="<?php echo (int) $tpl['option_arr']['o_week_start']; ?>" data-pricebased="<?php echo pjSanitize::html($tpl['option_arr']['o_price_based_on']); ?>" data-dateformat="<?php echo pjUtil::toMomemtJS($tpl['option_arr']['o_date_format']); ?>" data-format="<?php echo pjUtil::toMomemtJS($tpl['option_arr']['o_date_format']); ?> <?php echo $time_format;?>" data-timeformat="<?php echo $time_format;?>" data-months="<?php echo implode("_", $months);?>" data-days="<?php echo implode("_", $short_days);?>"></div>
 					<?php
 					$t11 = $controller->isTheme11();
 					if ($t11)
@@ -53,6 +53,8 @@ $get = $controller->_get->raw();
 							'bad' => __('front_t11_exit_error', true),
 							'day' => __('front_t11_duration_day', true),
 							'days' => __('front_t11_duration_days', true),
+							'night' => __('front_t11_duration_night', true),
+							'nights' => __('front_t11_duration_nights', true),
 							'hour' => __('front_t11_duration_hour', true),
 							'hours' => __('front_t11_duration_hours', true),
 							'hour-lbl' => __('front_t11_hour_label', true),
@@ -77,7 +79,7 @@ $get = $controller->_get->raw();
 								</div>
 							</div>
 							<div class="t11Quick"><em><?php __('front_t11_quick_pick');?></em>
-								<?php foreach (array(1, 3, 7, 14, 30) as $n) { ?><button type="button" data-n="<?php echo $n;?>"><?php echo str_replace('%s', $n, __($n == 1 ? 'front_t11_duration_day' : 'front_t11_duration_days', true));?></button><?php } ?>
+								<?php foreach (array(1, 3, 7, 14, 30) as $n) { ?><button type="button" data-n="<?php echo $n;?>"><?php echo str_replace('%s', $n, __($tpl['option_arr']['o_price_based_on'] == 'Night' ? ($n == 1 ? 'front_t11_duration_night' : 'front_t11_duration_nights') : ($n == 1 ? 'front_t11_duration_day' : 'front_t11_duration_days'), true));?></button><?php } ?>
 							</div>
 							<div class="t11Alert" role="alert" style="display:none"></div>
 							<div class="t11Cal">
