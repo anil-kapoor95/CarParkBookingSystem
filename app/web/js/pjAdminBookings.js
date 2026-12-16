@@ -744,7 +744,15 @@ var jQuery = jQuery || $.noConflict();
 						discount = (subtotal * discount) / 100;
 					}
 				}
-				subtotal = subtotal - discount;
+				if(isNaN(discount) || discount < 0)
+				{
+					discount = 0;
+				}
+				if(discount > subtotal)
+				{
+					discount = subtotal;
+				}
+				subtotal = Math.max(0, subtotal - discount);
 				tax = (subtotal * myLabel.tax_percent) / 100;
 				total = subtotal + tax;
 				deposit = (total * myLabel.deposit_percent) / 100;

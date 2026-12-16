@@ -299,6 +299,35 @@ class pjAdminBookings extends pjAdmin
 		exit;
 	}
 	
+	/**
+	 * A discount can never take the booking below zero: cap it and recalculate the totals.
+	 */
+	private function keepAmountsNotNegative($post)
+	{
+		if (isset($post['discount']) && $post['discount'] !== '')
+		{
+			$gross = (float) @$post['rental_price'] + (float) @$post['extra_price'];
+			$discount = max(0, min((float) $post['discount'], $gross));
+			$sub_total = $gross - $discount;
+			$tax_rate = (float) @$this->option_arr['o_tax_payment'];
+			$tax = ($sub_total * $tax_rate) / 100;
+			$total = $sub_total + $tax;
+			$post['discount'] = round($discount, 2);
+			$post['sub_total'] = round($sub_total, 2);
+			$post['tax'] = round($tax, 2);
+			$post['total'] = round($total, 2);
+			$post['deposit'] = round(($total * (float) @$this->option_arr['o_deposit_payment']) / 100, 2);
+		}
+		foreach (array('sub_total', 'tax', 'total', 'deposit') as $k)
+		{
+			if (isset($post[$k]) && $post[$k] !== '' && (float) $post[$k] < 0)
+			{
+				$post[$k] = 0;
+			}
+		}
+		return $post;
+	}
+	
 	public function pjActionCreate()
 	{
 		$this->checkLogin();
@@ -333,6 +362,7 @@ class pjAdminBookings extends pjAdmin
 			$data['from'] = $from_arr['iso_date_time'];
 			$data['to'] = $to_arr['iso_date_time'];
 			
+			$post = $this->keepAmountsNotNegative($post);
 			$post = array_merge($post, $data);
 			
 			$id = $pjBookingModel->setAttributes($post)->insert()->getInsertId();
@@ -415,6 +445,7 @@ class pjAdminBookings extends pjAdmin
 			$data['to'] = $to_arr['iso_date_time'];
 			$data['modified'] = date('Y-m-d H:i:s');
 			
+			$post = $this->keepAmountsNotNegative($post);
 			$post = array_merge($post, $data);
 			$pjBookingModel->reset()->set('id', $post['id'])->modify($post);
 			
